@@ -10,6 +10,7 @@ $realUserId = null;
 $workspaceSub = null;
 
 if (function_exists('isLoggedIn') && isLoggedIn()) {
+    require_once __DIR__ . '/../../config/database.php';
     $realUserId = getOriginalUserId();
     $realUserEmail = $_SESSION['user_email'] ?? '';
     
