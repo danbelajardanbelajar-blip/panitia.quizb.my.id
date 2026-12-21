@@ -41,8 +41,8 @@ if ($isLoggedIn) {
                 <div style="background: var(--primary, #4f46e5); width: 80px; height: 80px; border-radius: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto;">
                     <i data-lucide="shield-check" style="color: white; width: 40px; height: 40px;"></i>
                 </div>
-                <h2 class="fw-bold mb-2">Kebijakan Privasi</h2>
-                <p class="text-muted" style="font-size: 1.1rem;">Terakhir Diperbarui: 11 September 2026</p>
+                <h2 class="fw-bold mb-2">Kebijakan Privasi &amp; Ketentuan Layanan</h2>
+                <p class="text-muted" style="font-size: 1.1rem;">Terakhir Diperbarui: 22 Desember 2026</p>
             </div>
 
             <div class="privacy-content">
@@ -71,6 +71,13 @@ if ($isLoggedIn) {
 
                 <h5>5. Perubahan Kebijakan</h5>
                 <p>Kami berhak mengubah Kebijakan Privasi ini dari waktu ke waktu. Jika ada perubahan signifikan, kami akan memberitahukan pembaruan tersebut melalui platform kami.</p>
+
+                <h5>6. Ketentuan Layanan &amp; Pembayaran</h5>
+                <p>Aplikasi menyediakan masa uji coba gratis (<strong>Free Trial 7 hari</strong>) bagi pengguna baru. Untuk membuka akses penuh tanpa batas setelah masa trial berakhir, pengguna dapat berlangganan <strong>Paket Pro Bulanan seharga Rp 7.000 per 30 hari</strong>. Seluruh pembayaran diproses secara aman melalui payment gateway resmi (Midtrans) dan paket Pro aktif secara otomatis setelah status pembayaran terkonfirmasi berhasil.</p>
+
+                <h5>7. Kebijakan Pengembalian Dana (Refund)</h5>
+                <p>Karena layanan kami berbentuk perangkat lunak berlangganan digital (SaaS) yang langsung aktif setelah pembayaran berhasil dan telah dilengkapi masa Free Trial 7 hari untuk menguji seluruh fitur sebelum membeli, pembayaran yang telah terkonfirmasi (<em>settled/paid</em>) bersifat final dan tidak dapat dikembalikan (<em>non-refundable</em>).</p>
+                <p>Pengecualian pengembalian dana diberikan apabila terjadi kegagalan sistem yang menyebabkan paket Pro tidak aktif setelah pembayaran berhasil, atau terjadi penagihan ganda (<em>double charge</em>). Klaim pengembalian dana dapat diajukan maksimal 7&times;24 jam sejak transaksi melalui email <strong>zenhkm@gmail.com</strong> atau WhatsApp <strong>+62 857 4339 9595</strong> dengan menyertakan nomor invoice.</p>
 
                 <div class="mt-5 p-4 rounded" style="background-color: #f1f5f9; border-left: 4px solid #4f46e5;">
                     <h6 class="fw-bold mb-2">Pertanyaan lebih lanjut?</h6>

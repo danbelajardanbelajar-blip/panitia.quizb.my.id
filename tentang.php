@@ -53,6 +53,33 @@ if ($isLoggedIn) {
                 </p>
             </div>
 
+            <div class="mb-5">
+                <h4 class="fw-bold mb-3 border-bottom pb-2">Paket &amp; Harga Layanan</h4>
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 h-100" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                            <div class="fw-bold text-dark mb-1">Free Trial 7 Hari</div>
+                            <div class="fw-bold mb-2" style="font-size: 1.3rem; color: #0f172a;">Rp 0 <small class="text-muted fw-normal" style="font-size: 0.85rem;">/ 7 hari</small></div>
+                            <ul class="mb-0 ps-3 text-muted" style="font-size: 0.9rem; line-height: 1.7;">
+                                <li>Akses penuh seluruh fitur selama 7 hari</li>
+                                <li>Setelah masa trial habis, akun masuk ke Mode Terbatas (maks. 1 kegiatan)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 h-100" style="background: #eef2ff; border: 1px solid #c7d2fe;">
+                            <div class="fw-bold mb-1" style="color: #4f46e5;">Paket Pro Bulanan</div>
+                            <div class="fw-bold mb-2" style="font-size: 1.3rem; color: #4f46e5;">Rp 7.000 <small class="text-muted fw-normal" style="font-size: 0.85rem;">/ 30 hari</small></div>
+                            <ul class="mb-0 ps-3" style="font-size: 0.9rem; line-height: 1.7; color: #334155;">
+                                <li>Kegiatan &amp; RAPB <strong>Unlimited</strong></li>
+                                <li>Kolaborasi Tim <strong>Unlimited anggota</strong></li>
+                                <li>Export RAPB &amp; Laporan ke Word (<code>.docx</code>)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="mb-4">
                 <h4 class="fw-bold mb-4 border-bottom pb-2">Hubungi Kami</h4>
                 <p style="line-height: 1.8; font-size: 1.05rem; color: #334155;">
