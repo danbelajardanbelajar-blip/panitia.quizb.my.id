@@ -5,6 +5,19 @@ require_once __DIR__ . '/includes/format_helper.php';
 require_once __DIR__ . '/includes/subscription_helper.php';
 require_once __DIR__ . '/config/database.php';
 
+// Kembali ke akun Admin asli jika sedang dalam mode Login As
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'stop_impersonate') {
+    requireLogin();
+    if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
+        die("CSRF token tidak valid.");
+    }
+    if (stopImpersonation()) {
+        $_SESSION['flash_success'] = "Anda telah kembali ke akun Admin.";
+    }
+    header('Location: admin.php');
+    exit;
+}
+
 requireAdmin();
 
 $pdo = getDB();
@@ -39,6 +52,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare("UPDATE users SET role = ? WHERE id = ?");
                 $stmt->execute([$newRole, $targetUserId]);
                 $_SESSION['flash_success'] = "Role user #$targetUserId berhasil diubah menjadi $newRole.";
+            }
+        } elseif ($action === 'login_as') {
+            if ($targetUserId === (int) $currentAdminId) {
+                $_SESSION['flash_error'] = "Anda sudah login dengan akun ini.";
+            } else {
+                $tStmt = $pdo->prepare("SELECT * FROM users WHERE id = ? LIMIT 1");
+                $tStmt->execute([$targetUserId]);
+                $targetUser = $tStmt->fetch();
+                if ($targetUser && startImpersonation($targetUser)) {
+                    header('Location: dashboard.php');
+                    exit;
+                }
+                $_SESSION['flash_error'] = "Gagal masuk sebagai user #$targetUserId.";
             }
         }
     }
@@ -234,6 +260,14 @@ include __DIR__ . '/views/layouts/header.php';
                                         </button>
                                     </form>
                                     <?php if ((int) $u['id'] !== (int) $currentAdminId): ?>
+                                        <form method="POST" action="admin.php" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="<?= generateCsrfToken() ?>">
+                                            <input type="hidden" name="action" value="login_as">
+                                            <input type="hidden" name="target_user_id" value="<?= $u['id'] ?>">
+                                            <button type="submit" class="btn-modern btn-secondary-modern py-1 px-2" style="font-size: 0.78rem; color: var(--primary); border-color: var(--primary);" title="Masuk sebagai user ini">
+                                                Login As
+                                            </button>
+                                        </form>
                                         <form method="POST" action="admin.php" class="d-inline" onsubmit="return confirm('Ubah role user ini?');">
                                             <input type="hidden" name="csrf_token" value="<?= generateCsrfToken() ?>">
                                             <input type="hidden" name="action" value="toggle_role">

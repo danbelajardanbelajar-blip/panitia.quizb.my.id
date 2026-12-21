@@ -596,6 +596,22 @@ if (function_exists('isLoggedIn') && isLoggedIn()) {
     </header>
 
     <main class="content-wrapper">
+        <?php if (function_exists('isImpersonating') && isImpersonating()): ?>
+            <?php require_once __DIR__ . '/../../includes/csrf_helper.php'; ?>
+            <div class="alert border-0 shadow-sm d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 text-white" style="border-radius: 12px; background: linear-gradient(135deg, #312e81, #4f46e5);">
+                <div>
+                    <i data-lucide="user-check" class="me-1" style="width: 16px; margin-top: -2px;"></i>
+                    <strong>Mode Login As:</strong> Anda sedang masuk sebagai <strong><?= htmlspecialchars(getCurrentUser()['name'] ?? '') ?></strong> (<?= htmlspecialchars(getCurrentUser()['email'] ?? '') ?>).
+                </div>
+                <form method="POST" action="admin.php" class="m-0">
+                    <input type="hidden" name="csrf_token" value="<?= generateCsrfToken() ?>">
+                    <input type="hidden" name="action" value="stop_impersonate">
+                    <button type="submit" class="btn btn-sm btn-light fw-bold px-3 rounded-pill">
+                        Kembali ke Akun Admin
+                    </button>
+                </form>
+            </div>
+        <?php endif; ?>
         <?php if ($workspaceSub && ($activeMenu ?? '') !== 'billing'): ?>
             <?php if (!$workspaceSub['is_pro']): ?>
                 <div class="alert alert-warning border-0 shadow-sm d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4" style="border-radius: 12px; background: #fef3c7; color: #92400e;">

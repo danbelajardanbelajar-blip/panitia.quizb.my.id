@@ -48,6 +48,52 @@ function isAdmin() {
     return isLoggedIn() && (($_SESSION['user_role'] ?? 'user') === 'admin');
 }
 
+function isImpersonating() {
+    return isLoggedIn() && !empty($_SESSION['impersonator_id']);
+}
+
+function startImpersonation($targetUser) {
+    if (!isAdmin() || !$targetUser) {
+        return false;
+    }
+    if (empty($_SESSION['impersonator_id'])) {
+        $_SESSION['impersonator_id'] = $_SESSION['user_id'];
+        $_SESSION['impersonator_name'] = $_SESSION['user_name'];
+        $_SESSION['impersonator_email'] = $_SESSION['user_email'];
+        $_SESSION['impersonator_avatar'] = $_SESSION['user_avatar'];
+        $_SESSION['impersonator_role'] = $_SESSION['user_role'] ?? 'admin';
+    }
+    session_regenerate_id(true);
+    unset($_SESSION['active_workspace_id']);
+    $_SESSION['user_id'] = $targetUser['id'];
+    $_SESSION['user_name'] = $targetUser['name'];
+    $_SESSION['user_email'] = $targetUser['email'];
+    $_SESSION['user_avatar'] = $targetUser['avatar'];
+    $_SESSION['user_role'] = $targetUser['role'] ?? 'user';
+    return true;
+}
+
+function stopImpersonation() {
+    if (!isImpersonating()) {
+        return false;
+    }
+    session_regenerate_id(true);
+    unset($_SESSION['active_workspace_id']);
+    $_SESSION['user_id'] = $_SESSION['impersonator_id'];
+    $_SESSION['user_name'] = $_SESSION['impersonator_name'];
+    $_SESSION['user_email'] = $_SESSION['impersonator_email'];
+    $_SESSION['user_avatar'] = $_SESSION['impersonator_avatar'];
+    $_SESSION['user_role'] = $_SESSION['impersonator_role'] ?? 'admin';
+    unset(
+        $_SESSION['impersonator_id'],
+        $_SESSION['impersonator_name'],
+        $_SESSION['impersonator_email'],
+        $_SESSION['impersonator_avatar'],
+        $_SESSION['impersonator_role']
+    );
+    return true;
+}
+
 function requireAdmin() {
     requireLogin();
     if (!isAdmin()) {
