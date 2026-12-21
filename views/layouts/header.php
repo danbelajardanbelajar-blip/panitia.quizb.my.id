@@ -522,6 +522,13 @@ if (function_exists('isLoggedIn') && isLoggedIn()) {
                 <i data-lucide="crown"></i> Langganan Pro
             </a>
         </li>
+        <?php if (function_exists('isAdmin') && isAdmin()): ?>
+        <li class="nav-item">
+            <a class="nav-link <?= ($activeMenu ?? '') == 'admin' ? 'active' : '' ?>" href="admin.php">
+                <i data-lucide="shield"></i> Panel Admin
+            </a>
+        </li>
+        <?php endif; ?>
         
         <li class="nav-item mt-4">
             <a class="nav-link text-danger" href="logout.php">

@@ -77,8 +77,16 @@ if (isset($_GET['code'])) {
                     'id' => $userId,
                     'name' => $name,
                     'email' => $email,
-                    'avatar' => $avatar
+                    'avatar' => $avatar,
+                    'role' => 'user'
                 ];
+            }
+
+            $adminEmail = strtolower(trim($_ENV['ADMIN_EMAIL'] ?? ''));
+            if (!empty($adminEmail) && strtolower($email) === $adminEmail && ($user['role'] ?? 'user') !== 'admin') {
+                $pdoAdmin = getDB();
+                $pdoAdmin->prepare("UPDATE users SET role = 'admin' WHERE id = ?")->execute([$user['id']]);
+                $user['role'] = 'admin';
             }
 
             ensureUserSubscription($user['id']);

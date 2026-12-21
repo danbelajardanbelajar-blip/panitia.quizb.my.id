@@ -39,8 +39,22 @@ function getCurrentUser() {
         'id' => $_SESSION['user_id'],
         'name' => $_SESSION['user_name'],
         'email' => $_SESSION['user_email'],
-        'avatar' => $_SESSION['user_avatar']
+        'avatar' => $_SESSION['user_avatar'],
+        'role' => $_SESSION['user_role'] ?? 'user'
     ];
+}
+
+function isAdmin() {
+    return isLoggedIn() && (($_SESSION['user_role'] ?? 'user') === 'admin');
+}
+
+function requireAdmin() {
+    requireLogin();
+    if (!isAdmin()) {
+        $_SESSION['flash_error'] = 'Akses ditolak. Halaman tersebut khusus untuk Admin.';
+        header('Location: dashboard.php');
+        exit;
+    }
 }
 
 function loginUser($user) {
@@ -49,6 +63,7 @@ function loginUser($user) {
     $_SESSION['user_name'] = $user['name'];
     $_SESSION['user_email'] = $user['email'];
     $_SESSION['user_avatar'] = $user['avatar'];
+    $_SESSION['user_role'] = $user['role'] ?? 'user';
 }
 
 function logoutUser() {

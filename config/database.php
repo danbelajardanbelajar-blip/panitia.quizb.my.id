@@ -63,6 +63,12 @@ function getDB() {
                     $pdo->exec(file_get_contents($migPath));
                 }
             }
+
+            // Auto-migrate kolom role pada tabel users
+            $checkRole = $pdo->query("SHOW COLUMNS FROM `users` LIKE 'role'");
+            if ($checkRole->rowCount() == 0) {
+                $pdo->exec("ALTER TABLE `users` ADD COLUMN `role` ENUM('user','admin') NOT NULL DEFAULT 'user' AFTER `avatar`");
+            }
         } catch (\PDOException $e) {
             // In production, do not output the real error message
             error_log($e->getMessage());
