@@ -11,6 +11,26 @@ requireLogin();
 $pdo = getDB();
 $ownerId = getOriginalUserId();
 $currentUser = getCurrentUser();
+
+// Sinkronkan status transaksi jika user kembali dari Midtrans atau masih ada invoice UNPAID
+$checkOrderId = $_GET['order_id'] ?? ($_GET['ref'] ?? null);
+if ($checkOrderId) {
+    $cStmt = $pdo->prepare("SELECT * FROM payments WHERE merchant_ref = ? AND user_id = ? LIMIT 1");
+    $cStmt->execute([$checkOrderId, $ownerId]);
+    $cPay = $cStmt->fetch();
+    if ($cPay && $cPay['status'] === 'UNPAID') {
+        $stRes = getMidtransTransactionStatus($checkOrderId);
+        if (!empty($stRes['success'])) {
+            $updatedStatus = applyMidtransStatusUpdate($pdo, $cPay, $stRes['data'], json_encode($stRes['data']));
+            if ($updatedStatus === 'PAID') {
+                $_SESSION['flash_success'] = 'Pembayaran berhasil dikonfirmasi! Paket Pro Bulanan Anda kini aktif selama 30 hari.';
+                header('Location: billing.php');
+                exit;
+            }
+        }
+    }
+}
+
 $sub = getWorkspaceSubscription($ownerId);
 
 $planStmt = $pdo->prepare("SELECT * FROM plans WHERE slug = 'pro_monthly' AND is_active = 1 LIMIT 1");
