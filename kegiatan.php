@@ -2,11 +2,18 @@
 require_once __DIR__ . '/includes/auth_helper.php';
 require_once __DIR__ . '/includes/csrf_helper.php';
 require_once __DIR__ . '/includes/format_helper.php';
+require_once __DIR__ . '/includes/subscription_helper.php';
 require_once __DIR__ . '/models/Kegiatan.php';
 
 requireLogin();
 $userId = getCurrentUserId();
 $action = $_GET['action'] ?? 'index';
+
+if ($action === 'create' && !canCreateKegiatan($userId)) {
+    $_SESSION['flash_error'] = 'Batas maksimal 1 kegiatan untuk akun Mode Terbatas telah tercapai. Upgrade ke Pro (Rp 7.000/bulan) untuk membuat kegiatan tanpa batas.';
+    header('Location: billing.php');
+    exit;
+}
 
 if ($action === 'create' || $action === 'edit') {
     $id = $_GET['id'] ?? null;

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/auth_helper.php';
 require_once __DIR__ . '/includes/csrf_helper.php';
+require_once __DIR__ . '/includes/subscription_helper.php';
 require_once __DIR__ . '/config/database.php';
 
 requireLogin();
@@ -19,6 +20,11 @@ if ($action === 'switch') {
             $stmt = $pdo->prepare("SELECT 1 FROM workspace_members WHERE owner_id = ? AND email = ?");
             $stmt->execute([$targetId, $_SESSION['user_email']]);
             if ($stmt->fetch()) {
+                if (!canAccessSharedWorkspace($targetId)) {
+                    $_SESSION['flash_error'] = "Akses ke workspace tersebut terkunci sementara karena masa Trial/Pro pemilik workspace telah berakhir.";
+                    header('Location: tim.php');
+                    exit;
+                }
                 $_SESSION['active_workspace_id'] = $targetId;
             }
         }
@@ -31,6 +37,11 @@ if ($action === 'switch') {
 $isOwner = (getCurrentUserId() == getOriginalUserId());
 
 if ($action === 'add' && $isOwner) {
+    if (!canAddTeamMember($userId)) {
+        $_SESSION['flash_error'] = "Fitur Kolaborasi Tim terkunci pada Mode Terbatas. Upgrade ke Pro (Rp 7.000/bulan) untuk mengundang anggota tim.";
+        header('Location: billing.php');
+        exit;
+    }
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
             die("CSRF token tidak valid.");

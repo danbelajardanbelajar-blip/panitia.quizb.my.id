@@ -12,6 +12,17 @@ function requireLogin() {
         header('Location: login.php');
         exit;
     }
+
+    // Jika sedang berada di workspace orang lain, pastikan pemilik workspace masih Pro/Trial
+    if (!empty($_SESSION['active_workspace_id']) && $_SESSION['active_workspace_id'] != ($_SESSION['user_id'] ?? null)) {
+        require_once __DIR__ . '/subscription_helper.php';
+        if (!canAccessSharedWorkspace($_SESSION['active_workspace_id'])) {
+            unset($_SESSION['active_workspace_id']);
+            $_SESSION['flash_error'] = 'Akses ke workspace kolaborasi terkunci sementara karena masa Trial/Pro pemilik workspace telah berakhir.';
+            header('Location: dashboard.php');
+            exit;
+        }
+    }
 }
 
 function getCurrentUserId() {

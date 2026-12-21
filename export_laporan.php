@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/auth_helper.php';
 require_once __DIR__ . '/includes/format_helper.php';
+require_once __DIR__ . '/includes/subscription_helper.php';
 require_once __DIR__ . '/models/Kegiatan.php';
 require_once __DIR__ . '/models/Rab.php';
 require_once __DIR__ . '/models/Transaksi.php';
@@ -9,6 +10,12 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 requireLogin();
 $userId = getCurrentUserId();
+
+if (!canExportDocx($userId)) {
+    $_SESSION['flash_error'] = 'Fitur Export Word (.docx) terkunci pada Mode Terbatas. Upgrade ke Pro (Rp 7.000/bulan) untuk membuka export dokumen.';
+    header('Location: billing.php');
+    exit;
+}
 $id = $_GET['id'] ?? null;
 
 $kegiatan = Kegiatan::findById($id, $userId);

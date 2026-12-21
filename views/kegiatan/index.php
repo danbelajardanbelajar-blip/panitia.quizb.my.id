@@ -1,13 +1,20 @@
 <?php include __DIR__ . '/../layouts/header.php'; ?>
+<?php $canCreate = function_exists('canCreateKegiatan') ? canCreateKegiatan(getCurrentUserId()) : true; ?>
 
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
     <div>
         <h2 class="mb-1" style="font-weight: 800;">Daftar Kegiatan</h2>
         <p class="text-muted-modern mb-0">Kelola semua jadwal dan informasi kegiatan Anda.</p>
     </div>
+    <?php if ($canCreate): ?>
     <a href="kegiatan.php?action=create" class="btn-modern btn-primary-modern">
         <i data-lucide="plus-circle"></i> Tambah Kegiatan
     </a>
+    <?php else: ?>
+    <a href="billing.php" class="btn-modern btn-warning text-dark fw-semibold" style="background: #fef3c7; border: 1px solid #f59e0b;">
+        <i data-lucide="lock"></i> Batas 1 Kegiatan (Upgrade Pro)
+    </a>
+    <?php endif; ?>
 </div>
 
 <div class="card-modern">

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/auth_helper.php';
+require_once __DIR__ . '/includes/subscription_helper.php';
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/models/User.php';
 
@@ -80,6 +81,7 @@ if (isset($_GET['code'])) {
                 ];
             }
 
+            ensureUserSubscription($user['id']);
             loginUser($user);
             header('Location: dashboard.php');
             exit;

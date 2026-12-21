@@ -54,6 +54,15 @@ function getDB() {
                     FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
                 )");
             }
+
+            // Auto-migrate subscription & payment tables if missing
+            $checkPlans = $pdo->query("SHOW TABLES LIKE 'plans'");
+            if ($checkPlans->rowCount() == 0) {
+                $migPath = __DIR__ . '/../database/migration_subscription.sql';
+                if (file_exists($migPath)) {
+                    $pdo->exec(file_get_contents($migPath));
+                }
+            }
         } catch (\PDOException $e) {
             // In production, do not output the real error message
             error_log($e->getMessage());

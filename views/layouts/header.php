@@ -7,6 +7,7 @@ if (!function_exists('getCurrentUser')) {
 $availableWorkspaces = [];
 $activeWorkspaceId = null;
 $realUserId = null;
+$workspaceSub = null;
 
 if (function_exists('isLoggedIn') && isLoggedIn()) {
     $realUserId = getOriginalUserId();
@@ -27,6 +28,11 @@ if (function_exists('isLoggedIn') && isLoggedIn()) {
     }
     
     $activeWorkspaceId = $_SESSION['active_workspace_id'] ?? $realUserId;
+
+    require_once __DIR__ . '/../../includes/subscription_helper.php';
+    if (function_exists('getWorkspaceSubscription')) {
+        $workspaceSub = getWorkspaceSubscription($activeWorkspaceId);
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -511,6 +517,11 @@ if (function_exists('isLoggedIn') && isLoggedIn()) {
                 <i data-lucide="users"></i> Kolaborasi Tim
             </a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link <?= ($activeMenu ?? '') == 'billing' ? 'active' : '' ?>" href="billing.php">
+                <i data-lucide="crown"></i> Langganan Pro
+            </a>
+        </li>
         
         <li class="nav-item mt-4">
             <a class="nav-link text-danger" href="logout.php">
@@ -578,3 +589,22 @@ if (function_exists('isLoggedIn') && isLoggedIn()) {
     </header>
 
     <main class="content-wrapper">
+        <?php if ($workspaceSub && ($activeMenu ?? '') !== 'billing'): ?>
+            <?php if (!$workspaceSub['is_pro']): ?>
+                <div class="alert alert-warning border-0 shadow-sm d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4" style="border-radius: 12px; background: #fef3c7; color: #92400e;">
+                    <div>
+                        <i data-lucide="lock" class="me-1" style="width: 16px; margin-top: -2px;"></i>
+                        <strong>Mode Terbatas:</strong> Masa Trial/Pro Anda telah habis. Maksimal 1 kegiatan, kolaborasi tim &amp; export Word (.docx) terkunci.
+                    </div>
+                    <a href="billing.php" class="btn btn-sm btn-warning fw-bold px-3 rounded-pill">Upgrade Pro (Rp 7.000/bln)</a>
+                </div>
+            <?php elseif ($workspaceSub['is_trial'] && $workspaceSub['days_left'] <= 3): ?>
+                <div class="alert alert-info border-0 shadow-sm d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4" style="border-radius: 12px;">
+                    <div>
+                        <i data-lucide="clock" class="me-1" style="width: 16px; margin-top: -2px;"></i>
+                        Masa <strong>Free Trial</strong> Anda tersisa <strong><?= $workspaceSub['days_left'] ?> hari</strong>.
+                    </div>
+                    <a href="billing.php" class="btn btn-sm btn-primary fw-semibold px-3 rounded-pill">Upgrade ke Pro</a>
+                </div>
+            <?php endif; ?>
+        <?php endif; ?>

@@ -38,6 +38,16 @@
                 </div>
             </div>
             <div class="card-body-modern">
+                <?php $canInvite = function_exists('canAddTeamMember') ? canAddTeamMember($userId) : true; ?>
+                <?php if (!$canInvite): ?>
+                <div class="alert alert-warning border-0 rounded-3 mb-3" style="font-size: 0.9rem;">
+                    <i data-lucide="lock" class="me-1" style="width: 16px; margin-top: -2px;"></i>
+                    <strong>Fitur Terkunci:</strong> Masa Trial/Pro Anda telah berakhir. Upgrade ke Pro (Rp 7.000/bulan) untuk menambah anggota baru dan membuka kembali akses anggota tim Anda.
+                </div>
+                <a href="billing.php" class="btn-modern btn-primary-modern w-100 justify-content-center">
+                    <i data-lucide="sparkles"></i> Upgrade ke Pro Sekarang
+                </a>
+                <?php else: ?>
                 <p class="text-muted" style="font-size: 0.9rem;">
                     Anggota yang diundang dapat melihat dan mengelola data Kegiatan, RAPB, dan Keuangan dalam Kepanitiaan Anda.
                 </p>
@@ -49,6 +59,7 @@
                     </div>
                     <button type="submit" class="btn-modern btn-primary-modern w-100">Undang Sekarang</button>
                 </form>
+                <?php endif; ?>
             </div>
         </div>
     </div>
