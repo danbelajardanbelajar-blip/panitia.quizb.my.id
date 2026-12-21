@@ -12,8 +12,14 @@ $pdo = getDB();
 $ownerId = getOriginalUserId();
 $currentUser = getCurrentUser();
 
-// Sinkronkan status transaksi jika user kembali dari Midtrans atau masih ada invoice UNPAID
+// Sinkronkan status transaksi jika user kembali dari Midtrans atau masih ada invoice UNPAID terbaru
 $checkOrderId = $_GET['order_id'] ?? ($_GET['ref'] ?? null);
+if (!$checkOrderId) {
+    $latestUnpaidStmt = $pdo->prepare("SELECT merchant_ref FROM payments WHERE user_id = ? AND status = 'UNPAID' ORDER BY created_at DESC LIMIT 1");
+    $latestUnpaidStmt->execute([$ownerId]);
+    $checkOrderId = $latestUnpaidStmt->fetchColumn() ?: null;
+}
+
 if ($checkOrderId) {
     $cStmt = $pdo->prepare("SELECT * FROM payments WHERE merchant_ref = ? AND user_id = ? LIMIT 1");
     $cStmt->execute([$checkOrderId, $ownerId]);
@@ -270,6 +276,9 @@ include __DIR__ . '/views/layouts/header.php';
                             <td><?= date('d M Y H:i', strtotime($p['created_at'])) ?></td>
                             <td class="text-end">
                                 <?php if ($p['status'] === 'UNPAID' && !empty($p['checkout_url'])): ?>
+                                    <a href="billing.php?ref=<?= urlencode($p['merchant_ref']) ?>" class="btn-modern btn-secondary-modern py-1 px-2 me-1" style="font-size: 0.8rem;">
+                                        Cek Status
+                                    </a>
                                     <a href="<?= htmlspecialchars($p['checkout_url']) ?>" target="_blank" class="btn-modern btn-primary-modern py-1 px-3" style="font-size: 0.8rem;">
                                         Bayar Sekarang
                                     </a>
