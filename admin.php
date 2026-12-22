@@ -69,7 +69,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    header('Location: admin.php' . (!empty($_GET['search']) ? '?search=' . urlencode($_GET['search']) : ''));
+    $redirectParams = [];
+    if (!empty($_GET['search'])) {
+        $redirectParams['search'] = $_GET['search'];
+    }
+    if (!empty($_GET['page']) && (int) $_GET['page'] > 1) {
+        $redirectParams['page'] = (int) $_GET['page'];
+    }
+    $qs = !empty($redirectParams) ? ('?' . http_build_query($redirectParams)) : '';
+    header('Location: admin.php' . $qs);
     exit;
 }
 
@@ -80,8 +88,28 @@ $totalTrial = (int) $pdo->query("SELECT COUNT(*) FROM subscriptions WHERE status
 $totalExpired = (int) $pdo->query("SELECT COUNT(*) FROM subscriptions WHERE status = 'expired' OR expires_at <= NOW()")->fetchColumn();
 $totalRevenue = (int) $pdo->query("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status = 'PAID'")->fetchColumn();
 
-// Search Users
+// Search & Pagination Users
 $search = trim($_GET['search'] ?? '');
+$perPage = 10;
+$page = max(1, (int) ($_GET['page'] ?? 1));
+
+$whereSql = '';
+$params = [];
+if ($search !== '') {
+    $whereSql = " WHERE u.name LIKE ? OR u.email LIKE ?";
+    $params[] = "%$search%";
+    $params[] = "%$search%";
+}
+
+$countStmt = $pdo->prepare("SELECT COUNT(*) FROM users u" . $whereSql);
+$countStmt->execute($params);
+$totalFilteredUsers = (int) $countStmt->fetchColumn();
+$totalPages = max(1, (int) ceil($totalFilteredUsers / $perPage));
+if ($page > $totalPages) {
+    $page = $totalPages;
+}
+$offset = ($page - 1) * $perPage;
+
 $sqlUsers = "
     SELECT u.*,
            s.status AS sub_status,
@@ -91,14 +119,7 @@ $sqlUsers = "
     FROM users u
     LEFT JOIN subscriptions s ON s.user_id = u.id
     LEFT JOIN plans p ON p.id = s.plan_id
-";
-$params = [];
-if ($search !== '') {
-    $sqlUsers .= " WHERE u.name LIKE ? OR u.email LIKE ?";
-    $params[] = "%$search%";
-    $params[] = "%$search%";
-}
-$sqlUsers .= " ORDER BY u.created_at DESC LIMIT 100";
+" . $whereSql . " ORDER BY u.last_login_at DESC, u.created_at DESC LIMIT $perPage OFFSET $offset";
 $uStmt = $pdo->prepare($sqlUsers);
 $uStmt->execute($params);
 $usersList = $uStmt->fetchAll();
@@ -197,13 +218,14 @@ include __DIR__ . '/views/layouts/header.php';
                     <th>Role</th>
                     <th>Kegiatan</th>
                     <th>Status Langganan</th>
+                    <th>Login Terakhir</th>
                     <th class="text-end">Aksi Admin</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($usersList)): ?>
                     <tr>
-                        <td colspan="5" class="text-center text-muted py-4">Tidak ada pengguna ditemukan.</td>
+                        <td colspan="6" class="text-center text-muted py-4">Tidak ada pengguna ditemukan.</td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($usersList as $u): ?>
@@ -239,6 +261,14 @@ include __DIR__ . '/views/layouts/header.php';
                                     <div class="text-muted-modern mt-1" style="font-size: 0.78rem;">
                                         s/d <?= date('d M Y H:i', strtotime($u['sub_expires_at'])) ?>
                                     </div>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <?php if (!empty($u['last_login_at'])): ?>
+                                    <div class="fw-medium" style="font-size: 0.85rem;"><?= date('d M Y', strtotime($u['last_login_at'])) ?></div>
+                                    <div class="text-muted-modern" style="font-size: 0.78rem;"><?= date('H:i', strtotime($u['last_login_at'])) ?></div>
+                                <?php else: ?>
+                                    <span class="text-muted-modern" style="font-size: 0.82rem;">Belum tercatat</span>
                                 <?php endif; ?>
                             </td>
                             <td class="text-end">
@@ -286,6 +316,35 @@ include __DIR__ . '/views/layouts/header.php';
             </tbody>
         </table>
     </div>
+    <?php if ($totalFilteredUsers > 0): ?>
+        <?php
+        $startItem = $offset + 1;
+        $endItem = min($offset + count($usersList), $totalFilteredUsers);
+        $baseQuery = $search !== '' ? ('search=' . urlencode($search) . '&') : '';
+        ?>
+        <div class="card-body-modern d-flex justify-content-between align-items-center flex-wrap gap-2" style="border-top: 1px solid var(--border); padding-top: 14px; padding-bottom: 14px;">
+            <div class="text-muted-modern" style="font-size: 0.85rem;">
+                Menampilkan <strong><?= $startItem ?>–<?= $endItem ?></strong> dari <strong><?= $totalFilteredUsers ?></strong> pengguna
+            </div>
+            <?php if ($totalPages > 1): ?>
+                <nav aria-label="Paginasi pengguna">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
+                            <a class="page-link" href="admin.php?<?= $baseQuery ?>page=<?= max(1, $page - 1) ?>">Prev</a>
+                        </li>
+                        <?php for ($p = max(1, $page - 2); $p <= min($totalPages, $page + 2); $p++): ?>
+                            <li class="page-item <?= $p === $page ? 'active' : '' ?>">
+                                <a class="page-link" href="admin.php?<?= $baseQuery ?>page=<?= $p ?>"><?= $p ?></a>
+                            </li>
+                        <?php endfor; ?>
+                        <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
+                            <a class="page-link" href="admin.php?<?= $baseQuery ?>page=<?= min($totalPages, $page + 1) ?>">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
 </div>
 
 <!-- Riwayat Pembayaran Midtrans -->

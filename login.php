@@ -82,12 +82,14 @@ if (isset($_GET['code'])) {
                 ];
             }
 
+            $pdoLogin = getDB();
             $adminEmail = strtolower(trim($_ENV['ADMIN_EMAIL'] ?? ''));
             if (!empty($adminEmail) && strtolower($email) === $adminEmail && ($user['role'] ?? 'user') !== 'admin') {
-                $pdoAdmin = getDB();
-                $pdoAdmin->prepare("UPDATE users SET role = 'admin' WHERE id = ?")->execute([$user['id']]);
+                $pdoLogin->prepare("UPDATE users SET role = 'admin' WHERE id = ?")->execute([$user['id']]);
                 $user['role'] = 'admin';
             }
+
+            $pdoLogin->prepare("UPDATE users SET last_login_at = NOW() WHERE id = ?")->execute([$user['id']]);
 
             ensureUserSubscription($user['id']);
             loginUser($user);

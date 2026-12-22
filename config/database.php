@@ -69,6 +69,12 @@ function getDB() {
             if ($checkRole->rowCount() == 0) {
                 $pdo->exec("ALTER TABLE `users` ADD COLUMN `role` ENUM('user','admin') NOT NULL DEFAULT 'user' AFTER `avatar`");
             }
+
+            // Auto-migrate kolom last_login_at pada tabel users
+            $checkLastLogin = $pdo->query("SHOW COLUMNS FROM `users` LIKE 'last_login_at'");
+            if ($checkLastLogin->rowCount() == 0) {
+                $pdo->exec("ALTER TABLE `users` ADD COLUMN `last_login_at` TIMESTAMP NULL DEFAULT NULL AFTER `role`");
+            }
         } catch (\PDOException $e) {
             // In production, do not output the real error message
             error_log($e->getMessage());
