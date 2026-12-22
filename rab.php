@@ -103,12 +103,12 @@ if ($action === 'create' || $action === 'edit') {
             if ($itemAction === 'create') {
                 RabItem::create($data);
             } else {
-                RabItem::update($itemId, $data);
+                RabItem::update($itemId, $rabId, $data);
             }
         } elseif ($itemAction === 'delete') {
             $itemId = $_POST['item_id'] ?? null;
             if ($itemId) {
-                RabItem::delete($itemId);
+                RabItem::delete($itemId, $rabId);
             }
         }
         

@@ -35,12 +35,13 @@ class RabItem {
         return $pdo->lastInsertId();
     }
 
-    public static function update($id, $data) {
+    // $rabId wajib RAB yang sudah diverifikasi milik user, agar item RAB orang lain tidak bisa disentuh
+    public static function update($id, $rabId, $data) {
         $pdo = getDB();
         $stmt = $pdo->prepare("
             UPDATE rab_items 
             SET jenis = ?, kategori = ?, nama_item = ?, deskripsi = ?, volume = ?, satuan = ?, harga_satuan = ?
-            WHERE id = ?
+            WHERE id = ? AND rab_id = ?
         ");
         $stmt->execute([
             $data['jenis'] ?? 'pengeluaran',
@@ -50,13 +51,14 @@ class RabItem {
             $data['volume'],
             $data['satuan'],
             $data['harga_satuan'],
-            $id
+            $id,
+            $rabId
         ]);
     }
 
-    public static function delete($id) {
+    public static function delete($id, $rabId) {
         $pdo = getDB();
-        $stmt = $pdo->prepare("DELETE FROM rab_items WHERE id = ?");
-        $stmt->execute([$id]);
+        $stmt = $pdo->prepare("DELETE FROM rab_items WHERE id = ? AND rab_id = ?");
+        $stmt->execute([$id, $rabId]);
     }
 }
