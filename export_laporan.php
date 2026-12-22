@@ -42,6 +42,7 @@ $persentaseBelanja = $totalRencanaBelanja > 0 ? ($totalPengeluaran / $totalRenca
 $catatanList = CatatanKegiatan::getAll($userId, $id);
 
 // Init PHPWord
+\PhpOffice\PhpWord\Settings::setOutputEscapingEnabled(true); // tanpa ini, karakter & dan < merusak file Word
 $phpWord = new \PhpOffice\PhpWord\PhpWord();
 $section = $phpWord->addSection();
 

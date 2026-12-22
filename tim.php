@@ -90,7 +90,7 @@ if ($action === 'add' && $isOwner) {
                             if ($mailSent) {
                                 $_SESSION['flash_success'] = "Anggota berhasil ditambahkan dan Email undangan telah dikirim ke $email.";
                             } else {
-                                $_SESSION['flash_success'] = "Anggota berhasil ditambahkan, tetapi email gagal terkirim (cek mail_debug.log).";
+                                $_SESSION['flash_success'] = "Anggota berhasil ditambahkan, tetapi email undangan gagal terkirim. Silakan beri tahu yang bersangkutan secara langsung.";
                             }
                         } else {
                             $_SESSION['flash_success'] = "Anggota ditambahkan. (Email gagal: PHPMailer tidak ditemukan).";

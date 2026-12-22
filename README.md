@@ -60,6 +60,12 @@ Ikuti langkah-langkah di bawah ini untuk deploy aplikasi ke hosting Anda:
    GOOGLE_CLIENT_SECRET=client_secret_dari_google
 
    APP_URL=https://domainanda.com/folder-aplikasi
+
+   # Email notifikasi (SMTP SSL)
+   MAIL_HOST=server_email_anda
+   MAIL_PORT=465
+   MAIL_USERNAME=alamat_email_pengirim
+   MAIL_PASSWORD=password_email
    ```
 
 ### 4. Upload ke Hosting

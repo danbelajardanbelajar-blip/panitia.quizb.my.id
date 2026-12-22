@@ -6,9 +6,14 @@ function getDB() {
     
     if ($pdo === null) {
         $host = $_ENV['DB_HOST'] ?? 'localhost';
-        $db   = $_ENV['DB_NAME'] ?? 'quic1934_panitia';
-        $user = $_ENV['DB_USER'] ?? 'quic1934_zenhkm';
-        $pass = $_ENV['DB_PASS'] ?? '03Maret1990';
+        $db   = $_ENV['DB_NAME'] ?? '';
+        $user = $_ENV['DB_USER'] ?? '';
+        $pass = $_ENV['DB_PASS'] ?? '';
+
+        if ($db === '' || $user === '') {
+            error_log('Konfigurasi database belum lengkap: isi DB_NAME, DB_USER, dan DB_PASS di file .env');
+            die('Konfigurasi aplikasi belum lengkap.');
+        }
         $charset = 'utf8mb4';
 
         $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
@@ -78,7 +83,7 @@ function getDB() {
         } catch (\PDOException $e) {
             // In production, do not output the real error message
             error_log($e->getMessage());
-            die("Database connection failed. Please try again later. " . $e->getMessage());
+            die("Database connection failed. Please try again later.");
         }
     }
     
