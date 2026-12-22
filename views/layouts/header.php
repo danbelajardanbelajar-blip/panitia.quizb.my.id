@@ -613,6 +613,21 @@ if (function_exists('isLoggedIn') && isLoggedIn()) {
                 </form>
             </div>
         <?php endif; ?>
+        <?php if (function_exists('isDemoUser') && isDemoUser() && !isImpersonating()): ?>
+            <?php $demoBlocked = !empty($_SESSION['demo_blocked']); unset($_SESSION['demo_blocked']); ?>
+            <div class="alert <?= $demoBlocked ? 'alert-warning' : 'alert-info' ?> border-0 shadow-sm d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4" style="border-radius: 12px;" role="alert">
+                <div>
+                    <i data-lucide="<?= $demoBlocked ? 'lock' : 'info' ?>" class="me-2" style="width: 18px; margin-top: -2px;"></i>
+                    <?php if ($demoBlocked): ?>
+                        <strong>Perubahan tidak disimpan.</strong> Akun demo hanya untuk melihat-lihat.
+                    <?php else: ?>
+                        <strong>Mode Demo:</strong> Anda melihat data contoh. Perubahan tidak akan disimpan.
+                    <?php endif; ?>
+                </div>
+                <a href="logout.php" class="btn btn-sm btn-primary fw-semibold" style="border-radius: 8px;">Masuk dengan Google</a>
+            </div>
+        <?php endif; ?>
+
         <?php if ($workspaceSub && ($activeMenu ?? '') !== 'billing'): ?>
             <?php if (!$workspaceSub['is_pro']): ?>
                 <div class="alert alert-warning border-0 shadow-sm d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4" style="border-radius: 12px; background: #fef3c7; color: #92400e;">

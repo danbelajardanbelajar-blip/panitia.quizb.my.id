@@ -7,10 +7,28 @@ function isLoggedIn() {
     return isset($_SESSION['user_id']) && !empty($_SESSION['user_id']);
 }
 
+// Domain .invalid tidak bisa dimiliki siapa pun, jadi tidak akan bentrok dengan akun Google
+const DEMO_EMAIL = 'demo@panitia.invalid';
+
+function isDemoUser() {
+    return isLoggedIn() && ($_SESSION['user_email'] ?? '') === DEMO_EMAIL;
+}
+
 function requireLogin() {
     if (!isLoggedIn()) {
         header('Location: login.php');
         exit;
+    }
+
+    // Akun demo dipakai bersama oleh pengunjung anonim: hanya boleh melihat workspace-nya sendiri.
+    // Admin yang memakai Login As tetap bisa mengubah data contoh.
+    if (isDemoUser() && !isImpersonating()) {
+        unset($_SESSION['active_workspace_id']);
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $_SESSION['demo_blocked'] = true;
+            header('Location: ' . basename($_SERVER['SCRIPT_NAME']));
+            exit;
+        }
     }
 
     // Jika sedang berada di workspace orang lain, pastikan pemilik workspace masih Pro/Trial

@@ -7,6 +7,7 @@ Aplikasi ini dirancang **100% kompatibel dengan Shared Hosting PHP tradisional (
 ## Fitur Utama
 
 - **Login Google (OAuth 2.0)**: Aman, tanpa perlu menghafal password.
+- **Login Demo**: Tombol "Coba Demo" di halaman login membuka akun bersama berisi data contoh. Akun ini hanya bisa melihat; admin dapat mengubah data contohnya lewat Login As.
 - **Manajemen Kegiatan**: Catat detail kegiatan, jadwal, lokasi, dan status pelaksanaan.
 - **RAB (Rencana Anggaran Biaya)**: Kalkulasi otomatis dengan export DOCX.
 - **Buku Keuangan**: Pencatatan pemasukan, pengeluaran, perhitungan saldo, dan realisasi anggaran otomatis.

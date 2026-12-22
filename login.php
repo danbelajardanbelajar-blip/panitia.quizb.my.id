@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/auth_helper.php';
+require_once __DIR__ . '/includes/csrf_helper.php';
 require_once __DIR__ . '/includes/subscription_helper.php';
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/models/User.php';
@@ -8,6 +9,23 @@ require_once __DIR__ . '/models/User.php';
 if (isLoggedIn()) {
     header('Location: dashboard.php');
     exit;
+}
+
+// Login Demo
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'demo') {
+    if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
+        $error = 'Sesi Anda sudah berakhir. Silakan coba lagi.';
+    } else {
+        try {
+            require_once __DIR__ . '/includes/demo_helper.php';
+            loginDemoUser();
+            header('Location: dashboard.php');
+            exit;
+        } catch (Throwable $e) {
+            error_log('Login demo gagal: ' . $e->getMessage());
+            $error = 'Demo sedang tidak tersedia. Silakan coba lagi nanti.';
+        }
+    }
 }
 
 $clientId = $_ENV['GOOGLE_CLIENT_ID'] ?? '';
@@ -279,6 +297,15 @@ $authUrl = 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query([
             box-shadow: 0 4px 12px rgba(0,0,0,0.05);
             transform: translateY(-1px);
         }
+        .demo-btn {
+            background-color: #eef2ff;
+            border-color: #c7d2fe;
+            color: var(--primary);
+        }
+        .demo-btn:hover {
+            background-color: #e0e7ff;
+            border-color: #a5b4fc;
+        }
         .google-icon {
             width: 24px;
             height: 24px;
@@ -381,6 +408,16 @@ $authUrl = 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query([
                 </svg>
                 Lanjutkan dengan Google
             </a>
+
+            <form method="POST" action="login.php" class="mt-3">
+                <?= csrfField() ?>
+                <input type="hidden" name="action" value="demo">
+                <button type="submit" class="google-btn demo-btn">
+                    <i data-lucide="play-circle" class="google-icon"></i>
+                    Coba Demo
+                </button>
+            </form>
+            <small class="d-block mt-2 text-muted">Lihat aplikasi dengan data contoh, tanpa mendaftar.</small>
 
             <div class="secure-badge">
                 <i data-lucide="shield-check" style="width: 16px;"></i> Akses aman &bull; Free Trial 7 Hari &bull; Pro Rp 7.000/bln
